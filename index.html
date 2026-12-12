@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FXワン｜犬といっしょにFXデビュー練習</title>
+<meta name="description" content="白黒の犬「ワン」と、水平線・ダウ理論・エリオット波動・フィボナッチ・移動平均線だけを覚えてFXデビューを練習する無料アプリ。">
+<meta name="claude:search" content="白黒でパンダのような犬がナビするFX初心者向け学習アプリ「FXワン」の試作。水平線・ダウ理論・エリオット波動・フィボナッチ・移動平均線だけをクイズで覚え、ヒント付きロールプレイ、ヒントなしのシャドーイング、似たチャートでの練習モードへ進む。スマホ型の画面に下部5タブ（ホーム・学ぶ・練習・みんな・デビュー）とローソク足チャートがある、犬小屋・お肉・リードのアイコンと犬の線画の背景がある、かわいいトレード練習ゲームのような見た目。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 白黒の犬「ワン」がナビ。語尾は〜ワン、ほめる、迷わせない
+   IDEA: 犬と暮らす毎日。練習するとお肉がもらえ、犬小屋から一緒にデビューへ散歩する
+   PICTURE: パンダ柄の犬と犬小屋の情景、本物のように動くローソク足チャートに犬の吹き出し
+   COLOUR and TYPE: 白と墨黒（パンダ柄）、地はひまわり色、赤い首輪がアクセント。M PLUS Rounded 1c
+   LAYOUT: スマホ1画面。上に名前とお肉、中身はスクロール、下に5タブ。背景に犬の線画 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5b83d,#1b1712);--app:light-dark(#fffdf8,#17161a);--ink:light-dark(#1f1d22,#f3f0ea);
+--sub:light-dark(#66605a,#b3ada4);--card:light-dark(#f6f1e7,#222027);--line:light-dark(#e7dfd0,#34313a);
+--pri:light-dark(#1f1d22,#f3f0ea);--pri2:light-dark(#efe8da,#2c2a31);--acc:light-dark(#ffd34d,#ffd34d);--red:#e5443a;
+--up:light-dark(#0f9d74,#2fcf9c);--dn:light-dark(#e0453a,#ff6b5f);--ma:light-dark(#d98a00,#ffb52e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.app{max-width:440px;margin:0 auto;height:100dvh;background:var(--app);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:520px){.app{height:min(880px,calc(100dvh - 32px));margin:16px auto;border-radius:28px;box-shadow:0 30px 80px #0006}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
+.top b{font-size:20px;font-weight:800;color:var(--ink)}.top span{font-size:13px;color:var(--sub)}
+main{flex:1;overflow-y:auto;padding:16px 16px 28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='%23998f80' stroke-width='2' stroke-linecap='round' opacity='.16'%3E%3Ccircle cx='40' cy='44' r='18'/%3E%3Cpath d='M24 34q-8 6-6 18M56 34q8 6 6 18'/%3E%3Ccircle cx='34' cy='44' r='2'/%3E%3Ccircle cx='46' cy='44' r='2'/%3E%3Cpath d='M37 52q3 3 6 0'/%3E%3Ccircle cx='130' cy='120' r='7'/%3E%3Ccircle cx='120' cy='106' r='3.5'/%3E%3Ccircle cx='130' cy='102' r='3.5'/%3E%3Ccircle cx='140' cy='106' r='3.5'/%3E%3Cpath d='M110 40h30M106 36a4 4 0 106 8M106 44a4 4 0 106-8M144 36a4 4 0 10-6 8M144 44a4 4 0 10-6-8'/%3E%3Ccircle cx='50' cy='140' r='5'/%3E%3Ccircle cx='42' cy='130' r='2.5'/%3E%3Ccircle cx='50' cy='127' r='2.5'/%3E%3Ccircle cx='58' cy='130' r='2.5'/%3E%3C/svg%3E")}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--app);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{border:0;background:none;padding:8px 0 6px;font-size:12px;color:var(--sub);display:grid;justify-items:center;gap:2px;min-height:56px;cursor:pointer}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--red);font-weight:800}
+h1{font-size:26px;line-height:1.2;margin:4px 0 12px;text-wrap:balance}
+h2{font-size:19px;margin:22px 0 10px}h3{font-size:17px;margin:0 0 4px}h4{margin:2px 0 4px;font-size:16px}
+p{margin:0 0 8px}.sub{color:var(--sub);font-size:14px}.small{font-size:13px;color:var(--sub)}
+.card{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:14px;border:0;background:var(--pri);color:var(--app);font-weight:800;cursor:pointer;width:100%}
+.btn.ghost{background:var(--pri2);color:var(--pri)}.btn.sm{min-height:44px;width:auto;font-size:15px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 0}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);border-radius:6px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--acc);color:#1f1d22;font-weight:700;white-space:nowrap}
+.tag.ok{background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up)}
+.tag.ng{background:color-mix(in srgb,var(--dn) 15%,transparent);color:var(--dn)}
+.tag.lock{background:var(--line);color:var(--sub)}
+.road{list-style:none;margin:0;padding:0;position:relative}
+.road li{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.road .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--line);color:var(--sub)}
+.road li.done .n{background:var(--up);color:#fff}.road li.now .n{background:var(--red);color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 25%,transparent)}
+.hero{background:#bfe4f2;color:#1f1d22;border-radius:22px;padding:0 0 16px;margin-bottom:14px;overflow:hidden;border:3px solid #1f1d22}
+.hero h1{color:#1f1d22;margin:0 16px 4px}.hero p{margin:0 16px 4px}.hero .btn{background:var(--red);color:#fff;margin:8px 16px 0;width:calc(100% - 32px)}
+.hero svg.scene{display:block;width:100%;height:auto}
+.meat{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:15px;color:var(--ink);white-space:nowrap}
+.top b{display:flex;align-items:center;gap:6px}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}}.hop{animation:hop .6s ease 2}
+@media(prefers-reduced-motion:reduce){.hop{animation:none}}
+.coach{display:grid;grid-template-columns:60px 1fr;gap:10px;align-items:start;margin:10px 0}
+.bub{background:var(--acc);color:#1f1d22;border-radius:16px;padding:10px 13px;position:relative;font-weight:700;font-size:15px;border:2px solid #1f1d22}
+.bub::before{content:"";position:absolute;left:-10px;top:16px;border:9px solid transparent;border-right-color:#1f1d22;border-left:0}
+.bub.plain{background:var(--app);color:var(--ink);font-weight:500;border-color:var(--ink)}.bub.plain::before{border-right-color:var(--ink)}
+.panel{border:2px solid var(--ink);border-radius:14px;padding:10px;margin-bottom:14px;background:var(--app)}
+.panel svg.mini{width:100%;height:120px;display:block;margin-top:6px}
+.opt{display:block;width:100%;text-align:left;padding:13px 14px;margin:8px 0;border-radius:14px;border:2px solid var(--line);background:var(--app);cursor:pointer;min-height:48px;font-weight:700}
+.opt.ok{border-color:var(--up);background:color-mix(in srgb,var(--up) 12%,var(--app))}
+.opt.ng{border-color:var(--dn);background:color-mix(in srgb,var(--dn) 10%,var(--app))}
+.fb{border-radius:14px;padding:12px 14px;margin:10px 0}.fb.ok{background:color-mix(in srgb,var(--up) 14%,var(--app))}.fb.ng{background:color-mix(in srgb,var(--dn) 12%,var(--app))}
+.fig{position:relative;height:clamp(250px,42dvh,340px);background:var(--card);border-radius:16px;touch-action:manipulation;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.steps{display:flex;gap:5px;margin:8px 0}.steps i{flex:1;height:6px;border-radius:4px;background:var(--line)}.steps i.d{background:var(--up)}.steps i.c{background:var(--pri)}
+.big{font-size:clamp(40px,12vw,56px);font-weight:800;line-height:1.05;white-space:nowrap}
+.ad a.btn{text-decoration:none}a{color:inherit}.ad{border:2px solid var(--acc);border-radius:18px;padding:14px 16px;margin:14px 0;position:relative;background:var(--app)}
+.pr{position:absolute;top:-11px;right:12px;background:var(--acc);color:#141821;font-size:12px;font-weight:800;padding:1px 8px;border-radius:6px}
+.rk{list-style:none;padding:0;margin:0}.rk li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;padding:9px 4px;border-bottom:1px solid var(--line);align-items:center}
+.rk li.me{background:var(--acc);color:#1f1d22;border-radius:10px;font-weight:800}
+.rk .p{font-weight:800;color:var(--red);text-align:center}.rk .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mode{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.lk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--sub);padding:10px 0;cursor:pointer;min-height:44px}
+.lk input{width:20px;height:20px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#141821;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;z-index:9}
+#toast.on{opacity:1}
+.back{border:0;background:none;color:var(--pri);font-weight:800;padding:6px 0;min-height:44px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="app">
+<header class="top"><b><span id="hd"></span>FXワン</b><span class="meat" id="hdr"></span></header>
+<main id="v"></main>
+<nav class="tabs" id="tabs"></nav>
+</div>
+<div id="toast" role="status"></div>
+<script src="ads.js"></script>
+<script>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const KEY='fxdojo-v1';
+let S={cleared:{},wrong:{},rp:{},sh:{},pr:{n:0,win:0,pips:0},unlock:false};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
+
+/* ---------- 先生（マスコット） ---------- */
+/* ワン（白黒パンダ柄の犬）: mood = 'n' ふつう / 'h' よろこび / 's' しょんぼり */
+const DOGG=m=>`<path d="M20 30Q8 32 9 56q2 10 12 6 6-14 9-26z" fill="#1f1d22"/><path d="M80 30q12 2 11 26-2 10-12 6-6-14-9-26z" fill="#1f1d22"/>
+<ellipse cx="50" cy="54" rx="34" ry="31" fill="#fff" stroke="#1f1d22" stroke-width="3"/>
+<ellipse cx="37" cy="52" rx="9" ry="11" transform="rotate(-22 37 52)" fill="#1f1d22"/><ellipse cx="63" cy="52" rx="9" ry="11" transform="rotate(22 63 52)" fill="#1f1d22"/>
+${m==='h'?'<path d="M32 53q5-6 10 0M58 53q5-6 10 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>':m==='s'?'<path d="M32 51q5 4 10 2M58 53q5 2 10-2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>':'<circle cx="38" cy="52" r="4" fill="#fff"/><circle cx="62" cy="52" r="4" fill="#fff"/><circle cx="39" cy="51" r="1.6" fill="#1f1d22"/><circle cx="63" cy="51" r="1.6" fill="#1f1d22"/>'}
+<ellipse cx="50" cy="66" rx="6.5" ry="4.5" fill="#1f1d22"/><path d="M50 70v3M43 73q7 ${m==='s'?'-3':'6'} 14 0" stroke="#1f1d22" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+${m==='h'?'<path d="M47 75q3 7 6 0" fill="#f28b8b"/>':''}<circle cx="27" cy="66" r="4.5" fill="#f7a7a7" opacity=".8"/><circle cx="73" cy="66" r="4.5" fill="#f7a7a7" opacity=".8"/>
+<path d="M24 82q26 12 52 0l-2 7q-24 10-48 0z" fill="#e5443a" stroke="#1f1d22" stroke-width="2"/><circle cx="50" cy="91" r="4.5" fill="#ffd34d" stroke="#1f1d22" stroke-width="1.5"/>`;
+const dog=(m='n',sz=60,cls='')=>`<svg class="${cls}" viewBox="4 22 92 76" width="${sz}" height="${sz}" aria-hidden="true">${DOGG(m)}</svg>`;
+const MEAT=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 3c4 0 7 3 7 7 0 5-6 9-11 8l-3 3a2 2 0 11-3-1l-1-1a2 2 0 111-3l3-3C6 8 9 3 14 3z" fill="#e86a5a" stroke="#1f1d22" stroke-width="1.5"/><path d="M15 7c2 0 3 1 3 3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+const wan=t=>{t=t.replace(/です。/g,'だワン。').replace(/ます。/g,'ますワン。').replace(/です！/g,'だワン！');return /ワン[。！]?$/.test(t)?t:t.replace(/[。！]?$/,'ワン！')};
+const coach=(t,plain,m)=>`<div class="coach">${dog(m||'n')}<div class="bub${plain?' plain':''}">${wan(t)}</div></div>`;
+const addMeat=(n,why)=>{S.meat=(S.meat||0)+n;save();const h=$('#hdr');if(h)h.innerHTML=MEAT+(S.meat);if(why)toast(`お肉 ${n}こ ゲット！${why}`)};
+
+/* ---------- 知識ユニット（サンプル内容） ---------- */
+const U=[
+{id:'dow',t:'ダウ理論',s:'トレンドの見分け方',P:[
+ {t:'上昇トレンドは「高値も安値も切り上がっている」状態。下降トレンドはその反対です。',pts:[5,50,22,32,32,40,50,20,60,28,80,8,95,14],lab:[[22,32,'高値'],[32,40,'安値']]},
+ {t:'切り上げていた安値を下に割ったら、トレンドが終わるかもしれないサイン。それまでは「続く」と考えます。',pts:[5,40,20,20,32,30,48,10,60,24,72,18,92,52],line:24}],
+ Q:[['上昇トレンドの定義はどれ？',['高値と安値が両方切り上がっている','高値だけが切り上がっている','陽線が3本続いている'],'高値と安値の「両方」がポイント。片方だけでは決めません。'],
+ ['上昇トレンド中、直近の安値を下に抜けたら？',['トレンド転換の可能性を疑う','買い増しのチャンス','気にしなくていい'],'切り上げていた安値を割る＝上昇の形が崩れた合図です。'],
+ ['ダウ理論では、トレンドはいつまで続くと考える？',['はっきりした転換サインが出るまで','1週間だけ','10本のローソク足が出るまで'],'「転換の合図が出るまでは続く」が基本の考え方です。']]},
+{id:'hz',t:'水平線',s:'みんなが見ている価格',P:[
+ {t:'何度も止められた高値・安値に横線を引きます。そこは世界中のトレーダーが見ている価格です。',pts:[5,40,18,15,30,38,44,15,58,40,72,15,90,30],line:15},
+ {t:'上に抜けたら、さっきの「天井」が今度は「床」になりやすい。これをサポレジ転換と呼びます。',pts:[5,45,20,25,35,42,50,25,62,10,72,25,92,5],line:25}],
+ Q:[['水平線を引くべき場所は？',['何度も反発している高値・安値','ローソク足の真ん中あたり','気分で好きなところ'],'何度も止められた価格ほど、みんなが意識しています。'],
+ ['上に抜けたレジスタンス（天井）の線は、その後どうなりやすい？',['サポート（床）として働きやすい','意味がなくなる','必ず下に戻される'],'天井と床が入れ替わる「サポレジ転換」です。'],
+ ['水平線を引くときのコツは？',['目立つ高値・安値に少なめに引く','できるだけたくさん引く','1分足だけを見て引く'],'線が多すぎると迷うだけ。目立つところに絞ります。']]},
+{id:'el',t:'エリオット波動',s:'波の数え方',P:[
+ {t:'相場は「進む5つの波」と「戻る3つの波」で動くと考えます。まずは1波・2波・3波だけ覚えればOK。',pts:[5,55,25,30,37,42,62,10,72,20,90,2],lab:[[25,30,'1波'],[37,42,'2波'],[62,10,'3波']]},
+ {t:'2波は1波の半分（50%）前後まで戻ることが多い。そのあと1波の高値を抜けたら3波のスタート。ここが一番おいしい波です。',pts:[5,55,25,25,40,40,55,25,65,12,88,4],line:25,lab:[[25,25,'1波の高値']]}],
+ Q:[['エリオット波動の基本の形は？',['進む5波と戻る3波','上昇3波と下降5波','波は1つだけ'],'5つで進んで3つで戻る、が基本形です。'],
+ ['一番大きく伸びやすく、狙い目とされる波は？',['3波','2波','5波'],'3波は勢いが出やすく、初心者にも狙いやすい波です。'],
+ ['2波の戻りの目安としてよく使われるのは？',['1波の50%前後','1波の200%','0%（まったく戻らない）'],'半分くらい戻る、と覚えておけば十分です。'],
+ ['2波が1波のスタート地点より下まで落ちたら？',['その数え方は間違い（ルール違反）','3波の始まり','気にしなくていい'],'2波は1波の始点を割らないのがルール。割ったら数え直しです。']]},
+{id:'fb',t:'エリオット波動②フィボナッチ',s:'2波の戻りの深さを測る',P:[
+ {t:'1波の始まりと終わりを結んで、2波がどこまで戻るかを測る道具です。使うのは38.2%・50%・61.8%の3本だけ。',pts:[5,55,40,8,55,26,70,32,92,10],lines:[[19.6,'38.2%'],[31.5,'50%'],[37,'61.8%']],band:[19.6,37]},
+ {t:'このアプリのルール：戻りが38.2〜61.8%の帯に入った押し目だけを狙う。浅すぎ・深すぎはフィボで説明できないので見送りです。',pts:[5,55,40,8,52,14,64,6,80,50,94,48],lines:[[19.6,'38.2%'],[37,'61.8%']],band:[19.6,37],lab:[[52,14,'浅すぎ']]}],
+ Q:[['フィボナッチで使う3本のラインは？',['38.2%・50%・61.8%','10%・20%・30%','100%・200%・300%'],'この3本だけで十分。迷ったら50%を中心に見ます。'],
+ ['フィボナッチを引く起点と終点は？',['1波の始まりと終わり','適当な2本のローソク足','今日の始値と終値'],'1波の始点と終点を結ぶと、2波の戻りの深さが測れます。'],
+ ['2波が1波の20%しか戻らずに、また上がり始めた。どうする？',['浅すぎるので見送る','急いで飛び乗る','売りで入る'],'38.2%に届かない浅い戻りは、フィボで説明できない形。見送りです。'],
+ ['2波が1波の85%まで深く戻った。どうする？',['深すぎるので見送る','安くなったので買う','フィボを引き直して無理に合わせる'],'61.8%を大きく超える戻りは、上昇の勢いが弱いサイン。見送りです。']]},
+{id:'ma',t:'移動平均線',s:'流れの向きを見る',P:[
+ {t:'一定期間の終値の平均をつないだ線。線の向きで、今の流れがひと目でわかります。',pts:[5,50,15,42,25,46,35,34,45,38,55,26,65,30,75,18,85,22,95,10],ma:true},
+ {t:'線が上向きなら買い目線、下向きなら売り目線。横ばいで線の上下を行ったり来たりなら、見送りが正解です。',pts:[5,30,15,38,25,28,35,36,45,30,55,37,65,29,75,36,85,30,95,34],ma:true}],
+ Q:[['移動平均線が右肩上がりなら？',['上昇トレンドの目安','下降トレンドの目安','特に意味はない'],'向きが流れを教えてくれます。'],
+ ['移動平均線が横ばいで、ローソク足が線の上下を行き来している。どうする？',['流れがないので見送る','全力で買う','全力で売る'],'流れがない時は「何もしない」も立派な判断です。'],
+ ['このアプリで使う道具に入っていないのは？',['ボリンジャーバンド','移動平均線','フィボナッチ'],'ボリンジャーバンドなどは使いません。道具は絞るほど迷いが減ります。']]},
+{id:'pt',t:'チャートパターン',s:'ダブルトップとネックライン',P:[
+ {t:'同じくらいの高さで2回止められたら「ダブルトップ」。上がる力が弱ってきたサインです。',pts:[5,50,25,12,40,32,57,13,72,34,92,56],line:32,lab:[[40,32,'ネックライン']]},
+ {t:'2つの山の間の安値がネックライン。ここを下に抜けたら売り。ひっくり返した形（ダブルボトム）なら買いです。',pts:[5,10,25,48,40,28,57,47,72,26,92,4],line:28}],
+ Q:[['ダブルトップのネックラインはどこ？',['2つの山の間の安値','1つ目の山の高値','移動平均線'],'山と山の間の「谷」の安値に線を引きます。'],
+ ['ダブルトップで売るタイミングは？',['ネックラインを下に抜けた時','2つ目の山を作っている途中','山のてっぺんを予想して'],'形が完成してから入る。予想では入りません。'],
+ ['ダブルボトムはどちらへのサイン？',['上昇への転換','下降の加速','どちらでもない'],'ダブルトップの逆さま。上へのサインです。']]},
+{id:'en',t:'エントリーと損切り',s:'入り方と守り方',P:[
+ {t:'入るのは「根拠のラインを抜けて、ローソク足が確定した時」。早すぎても遅すぎてもダメです。',pts:[5,50,25,25,40,38,55,25,62,18,80,8],line:25},
+ {t:'入る前に損切りの場所を決めます。根拠が崩れる場所（押し安値）の少し先。1回の損は資金の1〜2%まで。',pts:[5,50,25,25,40,38,55,25,62,18,80,8],line:44,lab:[[40,44,'損切り']]}],
+ Q:[['損切りの位置はいつ決める？',['エントリーする前','損が大きくなってから','決めない'],'入る前に「ここまで」と決めておくのが鉄則です。'],
+ ['押し目買いの損切りはどこに置く？',['直近の押し安値の少し下','エントリー価格のすぐ上','置かない'],'根拠（安値の切り上げ）が崩れる場所の少し先です。'],
+ ['1回のトレードで許す損失の目安は？',['資金の1〜2%','資金の30%','資金の全部'],'小さく負ければ、何度でもやり直せます。']]}];
+
+function mini(p){
+ let s='';const pts=[];for(let i=0;i<p.pts.length;i+=2)pts.push([p.pts[i],p.pts[i+1]]);
+ if(p.band)s+=`<rect x="0" width="100" y="${p.band[0]}" height="${p.band[1]-p.band[0]}" fill="var(--acc)" opacity=".3"/>`;
+ (p.lines||[]).forEach(([y,t])=>{s+=`<line x1="0" x2="100" y1="${y}" y2="${y}" stroke="var(--ma)" stroke-width=".8" stroke-dasharray="2 2"/><text x="99" y="${y-1.5}" font-size="5.5" text-anchor="end" fill="var(--ma)" font-weight="800">${t}</text>`});
+ if(p.line!=null)s+=`<line x1="0" x2="100" y1="${p.line}" y2="${p.line}" stroke="var(--pri)" stroke-width="1" stroke-dasharray="3 2"/>`;
+ s+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+ if(p.ma){const m=pts.map((q,i)=>{const a=pts.slice(Math.max(0,i-3),i+1);return[q[0],a.reduce((x,y)=>x+y[1],0)/a.length]});s+=`<polyline points="${m.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--ma)" stroke-width="2.4"/>`}
+ (p.lab||[]).forEach(([x,y,t])=>{s+=`<circle cx="${x}" cy="${y}" r="2.2" fill="var(--dn)"/><text x="${Math.min(x+2,78)}" y="${y>10?y-3:y+8}" font-size="6" font-weight="800" fill="var(--dn)">${t}</text>`});
+ return `<svg class="mini" viewBox="-2 -4 104 64" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
+}
+
+/* ---------- チャート生成 ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function build(type,dir,seed,typ,bad){
+ for(let k=0;k<40;k++){const s=build1(type,dir,seed+k*7919,typ,bad);if(type!=='e'||s.okFib===!bad)return s}
+ return build1(type,dir,seed,typ,bad)}
+function build1(type,dir,seed,typ,bad){
+ const R=rng(seed),B=150,L=0.8;let pv;
+ if(type==='e'){const n1=typ?16:13+~~(R()*6),n2=typ?10:8+~~(R()*5),r=bad==='deep'?.86:bad==='shallow'?.16:typ?.5:.45+R()*.1;
+  const end=bad==='deep'?B+L-r*L-.5*L:bad==='shallow'?B+.75*L:B+2.3*L;
+  pv=[[0,B+.3*L],[12,B],[12+n1,B+L],[12+n1+n2,B+L-r*L],[12+n1+n2+22,end]]}
+ else{const a=typ?12:10+~~(R()*5),b=typ?9:7+~~(R()*4),c=typ?9:7+~~(R()*4),t2=typ?0:(R()-.5)*.08*L;
+  pv=[[0,B-.5*L],[8+a,B+L],[8+a+b,B+.4*L],[8+a+b+c,B+L+t2],[8+a+b+c+24,B-.9*L]]}
+ const cl=[];for(let k=0;k<pv.length-1;k++){const[i0,p0]=pv[k],[i1,p1]=pv[k+1];for(let i=i0;i<i1;i++){const t=(i-i0)/(i1-i0),e=t*t*(3-2*t);cl[i]=p0+(p1-p0)*e+(R()-.5)*.11*L}}
+ const N=pv[pv.length-1][0];cl[N]=pv[pv.length-1][1];
+ let c=cl.map((x,i)=>{const o=i?cl[i-1]:x+.03*L;return{o,c:x,h:Math.max(o,x)+R()*.06*L,l:Math.min(o,x)-R()*.06*L}});
+ if(dir<0)c=c.map(k=>({o:2*B-k.o,c:2*B-k.c,h:2*B-k.l,l:2*B-k.h}));
+ const ext=(a,b,s)=>{let r=null;for(let i=Math.max(0,a);i<=Math.min(N,b);i++){const p=s>0?c[i].h:c[i].l;if(!r||s*(p-r.p)>0)r={p,i}}return r};
+ const brkAt=(from,lv,s)=>{for(let i=from+1;i<=N;i++)if(s*(c[i].c-lv)>0)return i;return N-6};
+ const side=type==='e'?dir:-dir,act=side>0?'買い':'売り',up=side>0?'上':'下',dn=side>0?'下':'上',hi=side>0?'高値':'安値',lo=side>0?'安値':'高値';
+ const ans=side>0?0:1;let st,stopRef;
+ if(type==='e'){const i1=pv[2][0],i2=pv[3][0],A=ext(i1-3,i1+3,side),Bx=ext(i1,i2+3,-side),S0=ext(9,15,-side);
+  const pct=Math.round(Math.abs(A.p-Bx.p)/Math.abs(A.p-S0.p)*100),brk=brkAt(i2,A.p,side);stopRef=Bx.p;
+  const okFib=pct>=38.2&&pct<=61.8,fib={a:A.p,b:S0.p,from:1};
+  st=[{show:i1+3,task:'line',target:A.p,g:A.i,q:`1波の${hi}に水平線を引こう`,hint:`グッと${up}に動きました。これが1波。いちばん${side>0?'高':'安'}いところ（光っている足）をタップして線を引こう。`,ok:'ナイス！この線が「抜けたら入る」の基準になります。'},
+   {show:i2+2,task:'choice',opts:[`今すぐ${act}で入る`,`1波の${hi}を抜けるまで待つ`,`見送る（フィボで説明できない）`],ans:okFib?1:2,q:'2波で戻ってきた。フィボナッチを見て、どうする？',
+    hint:okFib?`1波の約${pct}%まで戻りました。フィボナッチの黄色い帯（38.2〜61.8%）の中＝説明できる押し目です。${lo}も1波のスタートより${up}＝ダウ理論でもトレンド継続中。根拠のラインを抜けるまで待とう。`:pct<38.2?`戻りは1波の約${pct}%だけ。黄色い帯（38.2〜61.8%）まで届かない、浅すぎる戻りです。フィボで説明できない形なので、このチャートは見送り。`:`1波の約${pct}%まで戻ってしまいました。黄色い帯（38.2〜61.8%）を超えた、深すぎる戻りです。勢いが弱いので、このチャートは見送り。`,
+    ok:okFib?'正解。フィボの帯で止まった押し目。待てる人が勝てる人です。':'正解。見送りも立派なトレードです。入らないことで、お金を守りました。',skip:!okFib},
+   {show:brk,task:'choice',opts:['買う','売る','見送る'],ans,q:'線を抜けた！どうする？',hint:`ローソク足が1波の${hi}（水平線）を${up}に抜けて確定しました。移動平均線も${up}向き。3波のスタートを狙って${act}！`,ok:`エントリー！${act}で入りました。`,entry:1},
+   {task:'stop',ref:Bx.p,g:Bx.i,q:'損切りの位置をタップしよう',hint:`根拠が崩れるのは、2波の${lo}（光っている足）を${dn}に抜けた時。その少し${dn}をタップしよう。`,ok:'これで負けても小さく済みます。あとは待つだけ。'}];
+  if(!okFib)st=st.slice(0,2);
+  return{c,N,L,side,st,stopRef,fib,okFib,name:okFib?(side>0?'エリオット 押し目買い':'エリオット 戻り売り'):'エリオット 見送り判断'}}
+ const t1=pv[1][0],t2=pv[3][0],T=ext(t1-3,t2+3,-side),Nk=ext(t1+2,t2-2,side),brk=brkAt(t2,Nk.p,side),nm=side<0?'ダブルトップ':'ダブルボトム',mt=side<0?'山':'谷';stopRef=T.p;
+ st=[{show:t2+3,task:'line',target:Nk.p,g:Nk.i,q:'ネックラインを引こう',hint:`同じくらいの${side<0?'高':'安'}値で2回止められました。${nm}の形です。2つの${mt}の間の${hi}（光っている足）をタップしてネックラインを引こう。`,ok:`そう、そこがネックライン。${up}に抜けるかを待ちます。`},
+  {show:brk,task:'choice',opts:['買う','売る','見送る'],ans,q:'ネックラインを抜けた！どうする？',hint:`ネックラインを${up}に抜けて確定。${nm}の完成です。${act}でエントリー！`,ok:`エントリー！${act}で入りました。`,entry:1},
+  {task:'stop',ref:T.p,g:T.i,q:'損切りの位置をタップしよう',hint:`2つの${mt}（光っている足）の少し${dn}に損切りを置こう。そこを抜けたら形が崩れます。`,ok:'これで負けても小さく済みます。あとは待つだけ。'}];
+ return{c,N,L,side,st,stopRef,name:nm}
+}
+const SC={r1:{t:'エリオット 押し目買い',b:()=>build('e',1,7,true)},r2:{t:'ダブルトップ 売り',b:()=>build('d',1,11,true)},r3:{t:'見送り判断（戻りが浅すぎ）',b:()=>build('e',1,23,true,'shallow')}};
+const IDS=['r1','r2','r3'];
+const MODES={rp:'ロープレ（ヒントあり）',sh:'シャドーイング（ヒントなし）',pr:'練習モード（初めて見るチャート）'};
+
+/* ---------- 状態と画面 ---------- */
+let tab='home',view=null,Qz=null,T=null,timer=null;
+const allCleared=()=>U.every(u=>S.cleared[u.id]);
+const shMin=()=>Math.min(...IDS.map(i=>S.sh[i]||0));
+const open={rp:()=>S.unlock||allCleared(),sh:id=>S.unlock||S.rp[id],pr:()=>S.unlock||shMin()>=5};
+const TABS=[['home','いぬごや','M3 11l9-7 9 7M5 9.5V20h14V9.5M9.5 20v-5a2.5 2.5 0 015 0v5'],['learn','学ぶ','M7 9a2.2 2.2 0 11.5-4.3A2.2 2.2 0 1111 7l3 3a2.2 2.2 0 112.3 3.5A2.2 2.2 0 1113 17l-3-3A2.2 2.2 0 117 9z'],['prac','おさんぽ','M5 4a3 3 0 100 6 3 3 0 000-6zM7.5 9.5C10 14 14 12 15 16l2 4M15 16l4-2'],['all','ワン友','M12 14c-3 0-5 2.5-5 4.5 0 1.5 1.5 2 2.5 1.5S11 19 12 19s1.5.5 2.5 1 2.5 0 2.5-1.5C17 16.5 15 14 12 14zM6 12a1.8 1.8 0 100-3.6A1.8 1.8 0 006 12zM18 12a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6zM9.5 8a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6zM14.5 8a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6z'],['debut','デビュー','M6 21V4M6 4h11l-2 3.5L17 11H6']];
+function nav(){$('#tabs').innerHTML=TABS.map(([k,l,d])=>`<button data-a="tab" data-x="${k}" class="${tab===k?'on':''}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${l}</button>`).join('')}
+function nextStep(){
+ const u=U.find(u=>!S.cleared[u.id]);if(u&&!S.unlock)return{t:`「${u.t}」を学ぶ`,a:'lesson',x:u.id};
+ if(!S.rp.r1)return{t:'ロープレ：エリオット 押し目買い',a:'trade',x:'rp:r1'};
+ for(const i of IDS)if(!S.rp[i])return{t:'ロープレ：'+SC[i].t,a:'trade',x:'rp:'+i};
+ for(const i of IDS)if((S.sh[i]||0)<5)return{t:`シャドーイング：${SC[i].t}（5回まで）`,a:'trade',x:'sh:'+i};
+ if(S.pr.n<10)return{t:`練習モード（${S.pr.n}/10回）`,a:'trade',x:'pr:x'};
+ return{t:'デビューの準備をする',a:'tab',x:'debut'};
+}
+/* 広告の中身は ads.js（FXONE_ADS）で差し替え。ここは表示だけ */
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const ADS=()=>window.FXONE_ADS||{account:[],course:[]};
+const adCard=a=>`<aside class="ad"><span class="pr">広告・PR</span><h4>${esc(a.name)}</h4><p class="sub">${esc(a.text)}</p>
+ ${/^https:\/\//.test(a.url||'')?`<a class="btn ghost" href="${esc(a.url)}" target="_blank" rel="sponsored noopener">${esc(a.button||'くわしく見る')}</a>${/^https:\/\//.test(a.pixel||'')?`<img src="${esc(a.pixel)}" width="1" height="1" alt="" style="position:absolute;opacity:0">`:''}`:`<button class="btn ghost" data-a="ad">${esc(a.button||'くわしく見る')}</button>`}</aside>`;
+const ad=(k,all)=>{const l=ADS()[k==='c'?'course':'account']||[];return(all?l:l.slice(0,1)).map(adCard).join('')};
+
+function home(){
+ const cl=U.filter(u=>S.cleared[u.id]).length,rp=IDS.filter(i=>S.rp[i]).length,n=nextStep();
+ const rows=[['知識クイズ',`${cl}/${U.length} ユニット`,cl===U.length],['ロープレ（ヒントあり）',`${rp}/3 本`,rp===3],['シャドーイング',`少ない方 ${shMin()}/20 回`,shMin()>=20],['練習モード',`${S.pr.n}/10 回`,S.pr.n>=10],['デビュー','口座を開いて少額で1回','']];
+ const now=rows.findIndex(r=>!r[2]);
+ const mood=S.fedAt&&Date.now()-S.fedAt<6e4?'h':'n';
+ return`<section class="hero"><svg class="scene" viewBox="0 0 400 210" aria-hidden="true">
+ <rect width="400" height="210" fill="#bfe4f2"/><circle cx="345" cy="42" r="22" fill="#fff3b0"/><path d="M0 160q100-20 200 0t200 0v50H0z" fill="#9fd27e"/>
+ <path d="M30 172l60-56 60 56z" fill="#e5443a" stroke="#1f1d22" stroke-width="3" stroke-linejoin="round"/><rect x="42" y="168" width="96" height="40" fill="#f3d9a4" stroke="#1f1d22" stroke-width="3"/><path d="M76 208v-22a14 14 0 0128 0v22z" fill="#1f1d22"/><rect x="70" y="150" width="40" height="12" rx="3" fill="#fff" stroke="#1f1d22" stroke-width="2"/><text x="90" y="160" font-size="10" font-weight="800" text-anchor="middle" fill="#1f1d22">ワン</text>
+ <ellipse cx="300" cy="200" rx="34" ry="8" fill="#1f1d22" opacity=".15"/><path d="M272 186h56l-6 14h-44z" fill="#2f6fd6" stroke="#1f1d22" stroke-width="3"/>${(S.meat||0)>0?'<path d="M288 186q2-12 12-12t12 12z" fill="#e86a5a" stroke="#1f1d22" stroke-width="2"/>':''}
+ <g transform="translate(160 62) scale(1.5)"><ellipse cx="50" cy="96" rx="30" ry="6" fill="#1f1d22" opacity=".15"/><ellipse cx="50" cy="84" rx="26" ry="16" fill="#fff" stroke="#1f1d22" stroke-width="3"/><rect x="31" y="86" width="12" height="12" rx="6" fill="#1f1d22"/><rect x="57" y="86" width="12" height="12" rx="6" fill="#1f1d22"/><g class="${mood==='h'?'hop':''}">${DOGG(mood)}</g></g></svg>
+ <h1>いっしょにFXデビューするワン！</h1><p>覚えて、なぞって、デビュー。道具は水平線・ダウ理論・エリオット波動・フィボナッチ・移動平均線だけ。</p>
+ <button class="btn" data-a="${n.a}" data-x="${n.x}">次はこれ：${n.t}</button></section>
+ <div class="card mode"><div><h3>ワンのごはん皿</h3><span class="small">練習するとお肉がもらえるワン。いま ${S.meat||0}こ・なかよし度 ${S.love||0}</span></div><button class="btn sm" data-a="feed" ${(S.meat||0)>0?'':'disabled'}>お肉をあげる</button></div>
+ <h2>デビューまでのおさんぽコース</h2><ol class="road">${rows.map((r,i)=>`<li class="${r[2]?'done':i===now?'now':''}"><span class="n">${r[2]?'✓':i+1}</span><div><h3>${r[0]}</h3><span class="small">${r[1]}</span></div>${r[2]?'<span class="tag ok">クリア</span>':i===now?'<span class="tag">いまここ</span>':''}</li>`).join('')}</ol>
+ <div class="card"><span class="tag">ワン友</span> <b>今日 1,284人</b>がおさんぽ（練習）中 <span class="small">（サンプル表示）</span></div>
+ ${location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com')||location.hostname==='localhost'?`<label class="lk"><input type="checkbox" data-a="unlock" ${S.unlock?'checked':''}>試作用：すべてのロックを外す</label>`:''}
+ <button class="back" data-a="reset">記録をリセット</button>
+ <p class="small"><a href="about.html">運営者情報</a>・<a href="privacy.html">プライバシーポリシー</a>・<a href="about.html#ads">広告について</a></p>`;
+}
+function learn(){
+ return`<h1>学ぶ</h1>${coach('上から順に、まんがで読んでクイズに答えよう。正解するとお肉がもらえます。間違えた問題は、正解するまでもう一回出てきます。',1)}
+ ${U.map((u,i)=>{const w=(S.wrong[u.id]||[]).length;return`<div class="card mode"><div><span class="small">ユニット${i+1}</span><h3>${u.t}</h3><span class="small">${u.s}・${u.Q.length}問</span></div>
+ <div>${S.cleared[u.id]?'<span class="tag ok">クリア</span>':w?`<span class="tag ng">復習${w}問</span>`:''}</div>
+ <div class="row" style="grid-column:1/-1"><button class="btn sm ghost" data-a="lesson" data-x="${u.id}">まんがで読む</button><button class="btn sm" data-a="quiz" data-x="${u.id}">${w?'間違いだけ解く':'クイズ'}</button></div></div>`}).join('')}`;
+}
+function lesson(id){const u=U.find(x=>x.id===id);
+ return`<button class="back" data-a="tab" data-x="learn">← 学ぶ</button><h1>${u.t}</h1>${u.P.map((p,i)=>`<div class="panel"><span class="small">${i+1}コマ目</span>${coach(p.t)}${mini(p)}</div>`).join('')}
+ <button class="btn" data-a="quiz" data-x="${u.id}">クイズに挑戦（${u.Q.length}問）</button>`}
+function startQuiz(id){const u=U.find(x=>x.id===id),w=S.wrong[id]||[];
+ const q=(w.length&&!S.cleared[id]?w:u.Q.map((_,i)=>i)).slice();
+ Qz={id,u,q,retry:[],picked:null,round:1,total:q.length,done:0};shuffleOpts();view='quiz'}
+function shuffleOpts(){const n=Qz.u.Q[Qz.q[0]][1].length,o=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=~~(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}Qz.ord=o;Qz.picked=null}
+function quiz(){const z=Qz;
+ if(!z.q.length&&!z.retry.length)return`<h1>${z.u.t} クリアだワン！</h1>${coach('全問正解です。バッチリ！お肉食べれるワン！次のユニットへ進もう。',0,'h')}
+  ${ad('c')}<div class="row"><button class="btn ghost" data-a="tab" data-x="learn">ユニット一覧へ</button><button class="btn" data-a="next">次へ進む</button></div>`;
+ if(!z.q.length)return`<h1>もう一回だワン！</h1>${coach(`間違えた${z.retry.length}問を、もう一度解こう。今度はいける！`,0,'s')}<button class="btn" data-a="retry">間違えた問題を解く</button>`;
+ const qi=z.q[0],[qt,opts,ex]=z.u.Q[qi],pk=z.picked;
+ return`<button class="back" data-a="tab" data-x="learn">← やめる</button><div class="mode"><span class="small">${z.u.t}・${z.round>1?'やり直し':''}${z.done+1}/${z.total}</span><span class="small">残り${z.q.length+z.retry.length}問</span></div>
+ <div class="bar"><i style="width:${z.done/z.total*100}%"></i></div><h2>${qt}</h2>
+ ${z.ord.map(o=>`<button class="opt ${pk==null?'':o===0?'ok':o===pk?'ng':''}" data-a="ans" data-x="${o}" ${pk!=null?'disabled':''}>${opts[o]}</button>`).join('')}
+ ${pk==null?'':`<div class="fb ${pk===0?'ok':'ng'}"><b>${pk===0?'やったワン！正解！':'おしいワン…あとでもう一回出るワン'}</b><p>${ex}</p></div><button class="btn" data-a="qnext">次へ</button>`}`}
+
+function prac(){
+ const lk=(ok)=>ok?'':'<span class="tag lock">ロック中</span>';
+ const sc=(m,id)=>{const n=S.sh[id]||0;return m==='sh'?`<div style="grid-column:1/-1"><div class="mode"><span class="small">${n}回　目標 5・10・20回</span><span class="small">${n>=20?'金':n>=10?'銀':n>=5?'銅':''}</span></div><div class="bar"><i style="width:${Math.min(100,n/20*100)}%"></i></div></div>`:''};
+ const row=(m,id,ok)=>`<div class="card mode"><div><h3>${SC[id].t}</h3>${m==='rp'&&S.rp[id]?'<span class="tag ok">完了</span>':''}</div>${ok?`<button class="btn sm" data-a="trade" data-x="${m}:${id}">始める</button>`:lk(0)}${sc(m,id)}</div>`;
+ return`<h1>おさんぽ（練習）</h1>${coach('ロープレ → シャドーイング → 練習モードの順に進もう。同じチャートを何回もなぞると、体が覚えます。',1)}
+ <h2>1. ロープレ（ヒントあり）</h2>${!open.rp()?'<p class="small">知識クイズを全部クリアすると開きます。</p>':''}${IDS.map(id=>row('rp',id,open.rp())).join('')}
+ <h2>2. シャドーイング（ヒントなし）</h2><p class="small">ロープレと同じチャートを、ヒントなしで。5回・10回・20回でメダル。</p>${IDS.map(id=>row('sh',id,open.sh(id))).join('')}
+ <h2>3. 練習モード</h2><div class="card mode"><div><h3>初めて見るチャート</h3><span class="small">${S.pr.n}回・勝ち${S.pr.win}回・合計 ${S.pr.pips>0?'+':''}${S.pr.pips} pips</span></div>${open.pr()?'<button class="btn sm" data-a="trade" data-x="pr:x">始める</button>':lk(0)}</div>
+ ${!open.pr()?'<p class="small">シャドーイングを3本とも5回ずつやると開きます。</p>':''}`}
+
+function all(){
+ const me=IDS.reduce((a,i)=>a+(S.sh[i]||0)+(S.rp[i]?1:0),0)+S.pr.n;
+ const L=[['みさき',48],['ケンタ',41],['はるな',33],['ゆうと',27],['あや',19],['しょう',12],['りん',8],['だいき',4],['あなた',me,1]].sort((a,b)=>b[1]-a[1]);
+ const ch=Math.min(10,IDS.reduce((a,i)=>a+(S.sh[i]||0),0));
+ return`<h1>ワン友</h1><p class="small">この画面の人数・名前はすべてサンプル表示です。</p>
+ <div class="card"><h3>今週のチャレンジ</h3><p class="sub">シャドーイングを合計10回やろう（参加 3,412人）</p><div class="bar"><i style="width:${ch*10}%"></i></div><p class="small" style="margin-top:6px">${ch}/10回</p></div>
+ <h2>今週のおさんぽランキング</h2><ol class="rk">${L.map((r,i)=>`<li class="${r[2]?'me':''}"><span class="p">${i+1}</span><span>${r[0]}</span><span class="v">${r[1]}回</span></li>`).join('')}</ol>
+ <h2>みんなの声</h2>${[['ケンタ','シャドーイング10回達成！ネックラインが見えるようになってきた'],['はるな','2波で待てるようになった。前は焦って入ってた'],['ゆうと','練習モード5連勝。来週デビューします']].map(([n,t])=>`<div class="card"><b>${n}</b><p class="sub">${t}</p></div>`).join('')}`}
+
+function debut(){
+ const ck=[['知識クイズを全部クリア',allCleared()],['ロープレを3本とも完了',IDS.every(i=>S.rp[i])],['シャドーイングを各10回',shMin()>=10],['練習モードを10回',S.pr.n>=10]];
+ const k=ck.filter(c=>c[1]).length;
+ return`<h1>デビュー</h1>${coach(k===4?'準備完了！あとは口座を開いて、少ない金額で1回やってみよう。':`デビューまであと${4-k}つ。焦らなくて大丈夫。`,1,k===4?'h':'n')}
+ <div class="card">${ck.map(c=>`<div class="mode" style="padding:6px 0"><span>${c[0]}</span><span class="tag ${c[1]?'ok':'lock'}">${c[1]?'OK':'まだ'}</span></div>`).join('')}</div>
+ <h2>デビューの3ステップ</h2><ol class="road">${['口座を開く（スマホで10分ほど）','いちばん少ない金額で1回だけトレード','結果をこのアプリに記録して振り返る'].map((t,i)=>`<li><span class="n">${i+1}</span><div>${t}</div><span></span></li>`).join('')}</ol>
+ <h2>口座を開く</h2>${ad('a',1)}<h2>もっと深く学ぶ</h2>${ad('c')}
+ <p class="small">FXは元本を失う可能性があります。必ず余裕資金で、少額から始めてください。このアプリは投資助言ではありません。紹介している口座・講座は広告です。</p>`}
+
+/* ---------- トレード（ロープレ・シャドーイング・練習） ---------- */
+function startTrade(x){const[m,id]=x.split(':');
+ const q=Math.random(),dir=Math.random()<.5?1:-1,sd=~~(Math.random()*1e6);
+ const sc=m==='pr'?(q<.4?build('e',dir,sd,false):q<.6?build('e',dir,sd,false,Math.random()<.5?'shallow':'deep'):build('d',dir,sd,false)):SC[id].b();
+ T={m,id,sc,k:0,shown:0,lines:[],cand:null,entry:null,stop:null,miss:0,fb:null,hint:m==='rp'};view='trade';render();reveal(sc.st[0].show)}
+function reveal(to,cb){clearTimeout(timer);const go=()=>{if(T.shown<to){T.shown++;draw();if(RM)go();else timer=setTimeout(go,55)}else cb&&cb()};go()}
+const ma=(c,i,n=10)=>{if(i<n-1)return null;let s=0;for(let k=i-n+1;k<=i;k++)s+=c[k].c;return s/n};
+function draw(){const s=$('#ch');if(!s||!T)return;const W=s.clientWidth,H=s.clientHeight,{c,N,L}=T.sc;
+ let mx=-1e9,mn=1e9;c.forEach(k=>{mx=Math.max(mx,k.h);mn=Math.min(mn,k.l)});mx+=.15*L;mn-=.15*L;
+ const pw=W-48,xw=pw/(N+1),y=p=>8+(mx-p)/(mx-mn)*(H-16),x=i=>i*xw+xw/2;T.py=v=>mx-(v-8)/(H-16)*(mx-mn);
+ let g='';for(let k=0;k<=4;k++){const p=mn+(mx-mn)*k/4;g+=`<line x1="0" x2="${pw}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${pw+4}" y="${y(p)+4}" font-size="11" fill="var(--sub)">${p.toFixed(2)}</text>`}
+ const F=T.sc.fib;if(F&&T.k>=F.from){const lv=f=>F.a-(F.a-F.b)*f;
+  g+=`<rect x="0" width="${pw}" y="${Math.min(y(lv(.382)),y(lv(.618)))}" height="${Math.abs(y(lv(.382))-y(lv(.618)))}" fill="var(--acc)" opacity=".22"/>`;
+  [.382,.5,.618].forEach(f=>g+=`<line x1="0" x2="${pw}" y1="${y(lv(f))}" y2="${y(lv(f))}" stroke="var(--ma)" stroke-dasharray="3 3"/><text x="${pw-4}" y="${y(lv(f))-3}" font-size="11" text-anchor="end" font-weight="800" fill="var(--ma)">${(f*100).toFixed(1)}%</text>`)}
+ const st=T.sc.st[T.k];
+ if(T.hint&&st&&st.g!=null&&!T.fb&&st.g<=T.shown)g+=`<circle cx="${x(st.g)}" cy="${y(st.task==='stop'&&T.sc.side*(st.ref-c[st.g].l)>=-1e-9&&T.sc.side>0?c[st.g].l:st.task==='stop'?c[st.g].h:Math.abs(c[st.g].h-st.target)<Math.abs(c[st.g].l-st.target)?c[st.g].h:c[st.g].l)}" r="13" fill="var(--acc)" opacity=".55"><animate attributeName="r" values="10;16;10" dur="1.4s" repeatCount="indefinite"/></circle>`;
+ for(let i=0;i<=Math.min(T.shown,N);i++){const k=c[i],u=k.c>=k.o,col=u?'var(--up)':'var(--dn)',bw=Math.max(2,xw*.66);
+  g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${col}"/><rect x="${x(i)-bw/2}" y="${y(Math.max(k.o,k.c))}" width="${bw}" height="${Math.max(1,Math.abs(y(k.o)-y(k.c)))}" fill="${col}"/>`}
+ const m=[];for(let i=9;i<=Math.min(T.shown,N);i++)m.push(`${x(i).toFixed(1)},${y(ma(c,i)).toFixed(1)}`);
+ if(m.length>1)g+=`<polyline points="${m.join(' ')}" fill="none" stroke="var(--ma)" stroke-width="2"/>`;
+ const hl=(p,col,lab,d)=>`<line x1="0" x2="${pw}" y1="${y(p)}" y2="${y(p)}" stroke="${col}" stroke-width="2" ${d?'stroke-dasharray="6 4"':''}/><text x="4" y="${y(p)-5}" font-size="12" font-weight="800" fill="${col}">${lab}</text>`;
+ T.lines.forEach(p=>g+=hl(p,'var(--pri)','水平線'));
+ if(T.stop!=null)g+=hl(T.stop,'var(--dn)','損切り',1);
+ if(T.cand!=null)g+=hl(T.cand,'var(--ma)','ここでいい？',1);
+ if(T.entry)g+=`<circle cx="${x(T.entry.i)}" cy="${y(T.entry.p)}" r="6" fill="var(--pri)" stroke="#fff" stroke-width="2"/><text x="${x(T.entry.i)+8}" y="${y(T.entry.p)+(T.sc.side>0?18:-10)}" font-size="12" font-weight="800" fill="var(--pri)">${T.sc.side>0?'買い':'売り'}</text>`;
+ g+=`<text x="6" y="${H-8}" font-size="11" fill="var(--ma)">― 移動平均線</text>`;
+ s.innerHTML=g}
+function tradeView(){const sc=T.sc;return`<button class="back" data-a="quit">← やめる</button>
+ <div class="mode"><span class="small">${MODES[T.m]}</span><span class="small">${sc.name}${T.m==='sh'?`・${(S.sh[T.id]||0)+1}回目`:''}</span></div>
+ <div class="steps">${sc.st.map((_,i)=>`<i class="${i<T.k?'d':i===T.k?'c':''}"></i>`).join('')}</div>
+ <div class="fig"><svg id="ch" role="img" aria-label="ローソク足チャート。タップで線を引けます"></svg></div><div id="tk"></div>`}
+function task(){const el=$('#tk');if(!el)return;const st=T.sc.st[T.k];let h='';
+ if(T.fb){h=coach(T.fb.t,!T.fb.ok,T.fb.ok?'h':'s')+`<button class="btn" data-a="tnext">${T.k===T.sc.st.length-1?'結果を見る':'次へ'}</button>`}
+ else{h+=T.hint?coach(st.hint):`${coach(st.q,1)}<button class="back" data-a="peek">ヒントを見る</button>`;
+  if(T.hint)h+=`<p><b>${st.q}</b></p>`;
+  if(st.task==='choice')h+=`<div class="row">${st.opts.map((o,i)=>`<button class="btn ${i===st.ans&&T.hint?'':'ghost'}" data-a="pick" data-x="${i}">${o}</button>`).join('')}</div>`;
+  else h+=`<p class="small">チャートをタップして線の位置を決めます。</p><button class="btn" data-a="place" ${T.cand==null?'disabled':''}>この位置に決定</button>`}
+ el.innerHTML=h}
+function judge(ok,v){const st=T.sc.st[T.k],L=T.sc.L;
+ if(ok){T.fb={ok:1,t:st.ok};}
+ else if(T.hint){toast(st.task==='choice'?'おしい！ヒントをもう一度読んでみよう':'もう少し。光っている足のあたりをタップしてみて');T.cand=null;draw();task();return}
+ else{T.miss++;T.fb={ok:0,t:'ここは正解を見て覚えよう。'+st.hint}}
+ if(st.task==='line')T.lines.push(ok?v:st.target);
+ if(st.task==='stop')T.stop=ok?v:st.ref-T.sc.side*.1*L;
+ if(st.entry){const i=T.shown;T.entry={i,p:T.sc.c[i].c}}
+ T.cand=null;draw();task()}
+function finish(){const{c,N,side}=T.sc;let ex=c[N].c,hit=0;
+ if(!T.entry){T.res={pips:0,skip:1};if(T.m==='rp')S.rp[T.id]=true;if(T.m==='sh')S.sh[T.id]=(S.sh[T.id]||0)+1;if(T.m==='pr')S.pr.n++;save();reveal(N,()=>{view='result';render()});return}
+ for(let i=T.entry.i+1;i<=N;i++){if(side>0?c[i].l<=T.stop:c[i].h>=T.stop){ex=T.stop;hit=1;break}}
+ const pips=Math.round(side*(ex-T.entry.p)*100);T.res={pips,hit};
+ if(T.m==='rp')S.rp[T.id]=true;if(T.m==='sh')S.sh[T.id]=(S.sh[T.id]||0)+1;
+ if(T.m==='pr'){S.pr.n++;if(pips>0)S.pr.win++;S.pr.pips+=pips}save();
+ reveal(N,()=>{view='result';render()})}
+function result(){if(!T.paid){T.paid=1;addMeat(5,'おさんぽ完了')}const r=T.res,n=T.sc.st.length,ok=n-T.miss,cnt=S.sh[T.id]||0;
+ const msg=T.m==='rp'?'ヒントありの流れはバッチリ。次はヒントなしのシャドーイングで、同じチャートをなぞろう。':T.m==='sh'?`シャドーイング${cnt}回目。${cnt>=20?'金メダル！もう体が覚えています。':cnt>=10?'銀メダル！あと少しで金。':cnt>=5?'銅メダル！練習モードが開きました。':`あと${5-cnt}回で銅メダル。`}`:'初めてのチャートでも、同じ手順でいけましたね。';
+ if(r.skip)return`<h1>見送り成功だワン！</h1><div class="card"><span class="small">結果</span><div class="big" style="color:var(--pri)">±0 pips</div><p class="sub">フィボナッチで説明できない形には入らない。そのあと伸びなかったのがチャートでわかります。　手順の正解 ${ok}/${n}</p></div>${coach(msg+' お肉食べれるワン！',0,'h')}${ad(T.m==='pr'?'a':'c')}<div class="row"><button class="btn ghost" data-a="tab" data-x="prac">練習メニュー</button><button class="btn" data-a="again">${T.m==='pr'?'次のチャート':'もう一回'}</button></div>`;
+ return`<h1>${r.pips>0?'勝ったワン！':'今回は損切りワン'}</h1><div class="card"><span class="small">結果</span><div class="big" style="color:${r.pips>0?'var(--up)':'var(--dn)'}">${r.pips>0?'+':''}${r.pips} pips</div>
+ <p class="sub">${r.hit?'損切りにかかりました。決めた通りに切れたのは正解です。':'3波（ブレイク後の大きな動き）に乗れました。'}　手順の正解 ${ok}/${n}</p></div>
+ ${coach(r.pips>0?msg+' お肉食べれるワン！':'損切りできたのはえらいです。'+msg,0,r.pips>0?'h':'s')}${ad(T.m==='pr'?'a':'c')}
+ <div class="row"><button class="btn ghost" data-a="tab" data-x="prac">練習メニュー</button><button class="btn" data-a="again">${T.m==='pr'?'次のチャート':'もう一回'}</button></div>`}
+
+function render(){nav();const v=$('#v');let h='';
+ if(view==='lesson')h=lesson(view.id);
+ if(view==='quiz')h=quiz();else if(view==='trade')h=tradeView();else if(view==='result')h=result();
+ else if(view&&view.k==='lesson')h=lesson(view.id);
+ else if(!view)h={home,learn,prac,all,debut}[tab]();
+ v.innerHTML=h;
+ if(view==='trade'){const s=$('#ch');new ResizeObserver(draw).observe(s.parentNode);draw();task()}
+ $('#hd').innerHTML=dog('n',30);$('#hdr').innerHTML=MEAT+(S.meat||0)}
+function advanceTrade(){T.fb=null;T.k++;if(T.k>=T.sc.st.length){finish();return}
+ const st=T.sc.st[T.k];document.querySelectorAll('.steps i').forEach((e,i)=>e.className=i<T.k?'d':i===T.k?'c':'');
+ task();if(st.show)reveal(st.show,()=>{draw();task()});else draw()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
+ if(!b){const s=e.target.closest('#ch');if(s&&T&&!T.fb){const st=T.sc.st[T.k];if(st&&st.task!=='choice'&&T.shown>=(st.show||0)){const r=s.getBoundingClientRect();T.cand=T.py(e.clientY-r.top);draw();task()}}return}
+ const a=b.dataset.a,x=b.dataset.x;
+ if(a!=='unlock'&&a!=='peek'&&a!=='pick'&&a!=='place'&&a!=='tnext'&&a!=='ans')clearTimeout(timer);
+ if(a==='tab'){tab=x;view=null;render();$('#v').scrollTop=0}
+ else if(a==='lesson'){tab='learn';view={k:'lesson',id:x};render();$('#v').scrollTop=0}
+ else if(a==='quiz'){tab='learn';startQuiz(x);render();$('#v').scrollTop=0}
+ else if(a==='ans'){const o=+x;Qz.picked=o;const qi=Qz.q[0],w=new Set(S.wrong[Qz.id]||[]);if(o===0){w.delete(qi);addMeat(1)}else{w.add(qi);Qz.retry.push(qi)}S.wrong[Qz.id]=[...w];save();render()}
+ else if(a==='qnext'){if(Qz.picked===0)Qz.done++;Qz.q.shift();if(!Qz.q.length&&!Qz.retry.length){S.cleared[Qz.id]=true;S.wrong[Qz.id]=[];save();addMeat(3,'ユニットクリア')}else if(Qz.q.length)shuffleOpts();render()}
+ else if(a==='retry'){Qz.q=Qz.retry;Qz.retry=[];Qz.round++;shuffleOpts();render()}
+ else if(a==='next'){const n=nextStep();b.dataset.a=n.a;b.dataset.x=n.x;b.click()}
+ else if(a==='trade'){tab='prac';startTrade(x)}
+ else if(a==='pick'){const st=T.sc.st[T.k];judge(+x===st.ans)}
+ else if(a==='place'){const st=T.sc.st[T.k],L=T.sc.L,v=T.cand;let ok;
+  if(st.task==='line')ok=Math.abs(v-st.target)<.14*L;else{const d=T.sc.side*(st.ref-v);ok=d>0&&d<.45*L}judge(ok,v)}
+ else if(a==='tnext')advanceTrade();
+ else if(a==='peek'){T.hint=true;draw();task()}
+ else if(a==='quit'){view=null;tab='prac';render()}
+ else if(a==='again'){startTrade(T.m==='pr'?'pr:x':`${T.m}:${T.id}`)}
+ else if(a==='feed'){if((S.meat||0)>0){S.meat--;S.love=(S.love||0)+1;S.fedAt=Date.now();save();render();toast('お肉食べれるワン！おいしいワン！')}}
+ else if(a==='ad')toast('このリンクは準備中だワン');
+ else if(a==='unlock'){S.unlock=b.checked;save();render()}
+ else if(a==='reset'){S={cleared:{},wrong:{},rp:{},sh:{},pr:{n:0,win:0,pips:0},unlock:false,meat:0,love:0};save();render();toast('記録をリセットしました')}
+});
+render();
+}</script></body></html>
